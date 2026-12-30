@@ -1,0 +1,13 @@
+{
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "width": 48,
+  "drop": 0.3,
+  "xgb_scale": 118.13334655761719,
+  "nmf_scale": 125.60543823242188,
+  "f_source": "full",
+  "smoke": false
+}
