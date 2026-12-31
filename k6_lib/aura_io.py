@@ -1,7 +1,5 @@
 """Portable sensor-only cache and window I/O. Original code, Apache-2.0."""
-from pathlib import Path
 import numpy as np
-import pandas as pd
 EMG=[f'ch{i}' for i in range(1,9)]
 IMU=['ax','ay','az','gx','gy','gz']
 CLASSES=['rest','fist','open','point','pinch','thumb-up']
@@ -23,21 +21,3 @@ def imu_from_block(b):
     return np.stack([np.interp(grid,t,x[:,c]) for c in range(x.shape[1])],1).astype(np.float32)
 
 def centre(x):return x-x.mean(0,keepdims=True)
-
-def prepare(data):
-    data=Path(data);Path('cache').mkdir(exist_ok=True)
-    for split in ['train','test']:
-        for f in sorted((data/split).glob('*.xlsx')):
-            dest=Path('cache')/(f.stem+'.parquet')
-            if not dest.exists():
-                # Do not cache camera features or other unavailable predictors.
-                cols=['t','imu_new']+EMG+IMU+(['label','label_source'] if split=='train' else ['action_id'])
-                pd.read_excel(f,usecols=cols).to_parquet(dest)
-    ids,E,I,F=[],[],[],[]
-    for f in sorted(Path('cache').glob('test_*.parquet')):
-        d=pd.read_parquet(f)
-        for aid,b in d.groupby('action_id',sort=True):
-            ids.append(aid);F.append(f.stem)
-            E.append(centre(emg_from_block(b)));I.append(centre(imu_from_block(b)))
-    np.savez_compressed('test_windows.npz',ids=np.array(ids),files=np.array(F),emg=np.stack(E),imu=np.stack(I))
-    return data/'sample_submission.csv'

@@ -42,17 +42,3 @@ def build(X, files, bands=BANDS, splits=SPLITS, prefix='ms'):
                     out[f'{tag}_t{c}'] = V[:, c]
     df = pd.DataFrame(out).replace([np.inf, -np.inf], np.nan).fillna(0.0)
     return df
-
-
-if __name__ == '__main__':
-    import time
-    t0 = time.time()
-    tr = np.load('/workspace/train_windows.npz', allow_pickle=True)
-    te = np.load('/workspace/test_windows.npz', allow_pickle=True)
-    Etr = cf.scale_tc(tr['emg'], tr['subj'])
-    Ete = cf.scale_tc(te['emg'], te['files'])
-    Ftr = build(Etr, tr['subj'])
-    Fte = build(Ete, te['files'])
-    print('ms', Ftr.shape, Fte.shape, round(time.time() - t0), flush=True)
-    Ftr.to_parquet('/workspace/ms_train.parquet')
-    Fte.to_parquet('/workspace/ms_test.parquet')

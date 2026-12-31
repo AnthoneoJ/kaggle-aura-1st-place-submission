@@ -1,6 +1,27 @@
-# Aura live submission
+# Aura EMG inference
 
-Install `requirements.txt` in the inference environment and import `predict` from `predict_window.py`. The predictor runs on CPU. The folder includes the required model weights and preprocessing.
+## Kaggle
+
+Attach the Aura competition and the saved model notebook output. Enable GPU and Internet, then run [kaggle_inference.ipynb](kaggle_inference.ipynb). Setup fetches the matching GitHub release and loads the model folder or training archive. The first leaderboard run downloads NVIDIA Kumo-Tabular Large.
+
+Optional inputs are a folder of CSV recordings, NumPy windows, and one replacement model bundle. See [model placement](models/README.md) for local setup and custom bundles.
+
+The leaderboard pipeline uses the EMG and IMU readings from each recording to compute channel scaling, covariance alignment and K6 features across its windows. The four members use training examples and weights. The stacker combines their probabilities. Action IDs group sensor rows and identify the output windows.
+
+For leaderboard predictions, pass a raw competition workbook, a CSV or a directory of recordings to `predict_leaderboard`. Keep a complete recording in each file and use unique action IDs. The function computes the four member probabilities and returns a DataFrame with `action_id` and `gesture`.
+
+```python
+from leaderboard_inference import predict_leaderboard
+
+predictions = predict_leaderboard("test.csv")
+predictions.to_csv("submission.csv", index=False)
+```
+
+The raw CSV needs `action_id`, `t`, `imu_new`, `ch1` through `ch8`, and `ax, ay, az, gx, gy, gz`. Keep each window in time order. The leaderboard path uses `structured-data-models==0.4.0` and `openpyxl` in addition to the inference dependencies.
+
+## Live submission
+
+Install `requirements.txt` in the inference environment and import `predict` from `predict_window.py`. The predictor runs on CPU. Set the model location as described in [model placement](models/README.md).
 
 Upstream K6 attribution and licensing are in [k6_lib/NOTICE.md](k6_lib/NOTICE.md).
 
@@ -11,7 +32,7 @@ Upstream K6 attribution and licensing are in [k6_lib/NOTICE.md](k6_lib/NOTICE.md
 - `window` is one 1.4-second window with at least 50 finite rows. The host interface accepts an array shaped `(n_samples, 8)` with columns `ch1` through `ch8` in v2 sample order. Pass mean-centred EMG. A DataFrame with these named columns can include `emg_new`.
 - `imu` is an optional, synchronized array shaped `(n_samples, 6)` in `ax, ay, az, gx, gy, gz` order. A 14-column input array can append these columns after the eight EMG columns. A DataFrame can supply them by name, with optional `t` and `imu_new` columns. Missing, nonfinite, or all-zero IMU selects the EMG-only route. Set `allow_imu=False` to use EMG only regardless of the input columns.
 - `cache` defaults to `True`, which stores processed window history in `.aura_window_cache.json` in the current working directory. Pass `cache=False` or `cache=None` for independent windows. Pass `WindowCache("session_001.json")` to choose a file or `WindowCache()` to keep history in memory for one Python process.
-- `folder` selects the offline pipeline used to reproduce the decision stage of `submission_k4_s1_p1_kumo_l_stk.csv`. It accepts an arbitrary directory of window probability CSVs. This mode uses its own pipeline and ignores `window`, `imu`, `allow_imu`, and `cache` when given a CSV directory. Each CSV contains the K6, inv2, xgbra, and Kumo-L scores for one window. The live submission includes the frozen stacker and resolver. Generating those four members' scores from raw sensor CSVs requires the original offline pipelines.
+- `folder` selects the offline pipeline used to reproduce the decision stage of `submission_k4_s1_p1_kumo_l_stk.csv`. It accepts an arbitrary directory of window probability CSVs. This mode uses its own pipeline and ignores `window`, `imu`, `allow_imu`, and `cache` when given a CSV directory. Each CSV contains the K6, inv2, xgbra, and Kumo-L scores for one window. The live submission includes the frozen stacker and resolver. Use `predict_leaderboard` to score raw recordings.
 
 **Returns** one of `rest`, `fist`, `open`, `point`, `pinch`, or `thumb-up` for a live window. CSV folder mode returns a dictionary from filenames to gestures.
 

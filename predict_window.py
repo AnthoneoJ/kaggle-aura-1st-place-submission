@@ -9,8 +9,8 @@ import xgboost
 from aura_live_defs import FuseNet, GEST, dehum_window, make_x, prep_nn, window_stats
 from emg_model import Aura, geometric_mean
 from live_causal import Causal, WindowCache, record
+from model_assets import live_folder, stacker_folder
 
-ROOT = Path(__file__).resolve().parent
 DEFAULT_CACHE_FILE = ".aura_window_cache.json"
 EMG_COLS = [f"ch{i}" for i in range(1, 9)]
 IMU_COLS = ["ax", "ay", "az", "gx", "gy", "gz"]
@@ -18,7 +18,7 @@ IMU_COLS = ["ax", "ay", "az", "gx", "gy", "gz"]
 
 class Router:
     def __init__(self):
-        self.root = ROOT / "models"
+        self.root = live_folder()
         self.emg = Aura(self.root)
         self.causal = Causal(self.root)
         self.b1 = None
@@ -122,7 +122,7 @@ def predict(window=None, folder=None, *, imu=None, cache=True, allow_imu=True):
             return alternate(window, folder=directory)
         from leaderboard_stack import LeaderboardStack
 
-        return LeaderboardStack(ROOT / "leaderboard_kumo_l").predict_folder(directory)
+        return LeaderboardStack(stacker_folder()).predict_folder(directory)
     if cache is True:
         cache = WindowCache(DEFAULT_CACHE_FILE)
     elif cache is False:

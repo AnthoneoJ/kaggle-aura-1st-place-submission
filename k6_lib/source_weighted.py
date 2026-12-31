@@ -1,8 +1,4 @@
-"""Portable source-distribution weighted K6. Original Apache-2.0.
-
-No target labels, expected label counts, action order or ID features.
-Batch statistics and graph operations are noncausal and require the unlabeled file.
-"""
+"""Source-distribution weighted K6. Apache-2.0."""
 import numpy as np
 from scipy.linalg import cho_factor,cho_solve
 from scipy.special import softmax

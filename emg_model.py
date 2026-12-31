@@ -7,6 +7,7 @@ import joblib
 import numpy as np
 import torch
 import xgboost
+from model_assets import live_folder
 from scipy import signal
 
 from aura_live_defs import GEST, RingNet, GestureModel, AMP_BAND, dehum_window, prep_nn, window_stats, make_x
@@ -40,7 +41,7 @@ def geometric_mean(probabilities):
 
 class Aura:
     def __init__(self, directory=None):
-        root = Path(directory) if directory else Path(__file__).resolve().parent / "models"
+        root = Path(directory) if directory else live_folder()
         cfg = json.loads((root / "config.json").read_text(encoding="utf-8"))
         self.cfg = cfg
         torch.set_num_threads(1)

@@ -143,10 +143,3 @@ def build(Xe, Xi):
     df=pd.DataFrame(d)
     df=df.replace([np.inf,-np.inf], np.nan).fillna(0.0)
     return df
-
-if __name__=='__main__':
-    tr=np.load('train_windows.npz', allow_pickle=True); te=np.load('test_windows.npz', allow_pickle=True)
-    Ft=build(te['emg'], te['imu']); print('test', Ft.shape, flush=True)
-    F=build(tr['emg'], tr['imu']); print('train', F.shape, flush=True)
-    F.to_parquet('feat_train.parquet'); Ft[F.columns].to_parquet('feat_test.parquet')
-    print('nan', F.isna().sum().sum(), Ft[F.columns].isna().sum().sum())
