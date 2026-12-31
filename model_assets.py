@@ -102,7 +102,8 @@ def unpack_models(path, destination):
 
 def select_bundle(inputs, work):
     inputs = Path(inputs)
-    roots = {p.parents[2] for p in inputs.rglob("submission/models/config.json")}
+    roots = {p.parents[2] for p in inputs.rglob("submission/models/config.json")
+             if (p.parents[2] / "leaderboard_training").is_dir()}
     roots.update(p.parent for p in inputs.rglob(MANIFEST))
     archives = [p for p in inputs.rglob(ARCHIVE)
                 if p.parent not in roots and p.with_suffix("") not in roots]

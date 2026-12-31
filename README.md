@@ -2,7 +2,7 @@
 
 ## Kaggle
 
-Attach the Aura competition and the saved model notebook output. Enable GPU and Internet, then run [kaggle_inference.ipynb](kaggle_inference.ipynb). Setup fetches the matching GitHub release and loads the model folder or training archive. The first leaderboard run downloads NVIDIA Kumo-Tabular Large.
+Attach the Aura competition and the saved model notebook output. Enable GPU and Internet, then run [kaggle_inference.ipynb](kaggle_inference.ipynb). Setup fetches the code from the GitHub main branch and loads the model folder or training archive. The first leaderboard run downloads NVIDIA Kumo-Tabular Large.
 
 Optional inputs are a folder of CSV recordings, NumPy windows, and one replacement model bundle. See [model placement](models/README.md) for local setup and custom bundles.
 
